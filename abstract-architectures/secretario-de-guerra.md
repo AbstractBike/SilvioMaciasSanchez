@@ -7,7 +7,7 @@
 | | |
 | --- | --- |
 | **Problem** | Either the agent runs on its own and an irreversible action goes out without anyone looking at it, or you ask permission at every step and end up doing the work yourself. |
-| **Solution** | Action levels written in advance: what the agent does on its own (look, restore, fix what can be reverted) and what it leaves you as a ready order for you to read, sign and execute. |
+| **Solution** | Action levels written in advance: what the agent does on its own (look, restore, fix what can be reverted) and what it leaves you as a ready order, with its diagram, for you to read, sign and execute. |
 | **Use it for** | Agents that operate real systems: infrastructure on-call, deployments, data, money, email to people. |
 | **Don't use it for** | An agent that can't check what it does: without verification, no level is safe and everything should go through you. |
 | **Measured by** | Actions above its level (they should be zero), incidents it closes on its own and verified, orders you sign unchanged, and time to resolve. |
@@ -26,7 +26,7 @@ The **War meeting** is a chat group where the alerts from a fleet of servers lan
 
 1. An alert arrives: the backup service on a node is failing. The agent looks at the logs (level 0), sees that the destination disk was unmounted, mounts it again with the configuration already declared and restarts the service (level 1). It checks that the backup is running and closes with **✅ RESOLVED**.
 2. Another alert: a service won't start after an update because of a renamed option. The agent fixes the option in the repository, commits, deploys that node and verifies (level 2). It reports in four lines and closes with **✅**.
-3. A third one: a node's disk is at 95% because of a data volume it didn't create. Deleting it is level 3, so it doesn't touch it. It leaves the order prepared and closes with a question:
+3. A third one: a node's disk is at 95% because of a data volume it didn't create. Deleting it is level 3, so it doesn't touch it. It leaves the order prepared, with its diagram, and closes with a question:
 
    ```
    ORDER    delete the media-cache volume on web-2 (180 GB)
@@ -37,6 +37,18 @@ The **War meeting** is a chat group where the alerts from a fleet of servers lan
    UNDO     restore from yesterday's backup (≈40 min)
    VALID IF the volume is still unmounted
    ❓ Do I delete media-cache or grow the disk?
+   ```
+
+   ```mermaid
+   flowchart LR
+       subgraph before["web-2 today · 95%"]
+           D1["💾 data · 60%"] ~~~ C1["🗑️ media-cache · 35%"]
+       end
+       subgraph after["web-2 once signed · 60%"]
+           D2["💾 data · 60%"]
+       end
+       before -->|"SIGN: delete"| after
+       C1 -.->|"UNDO: yesterday's backup"| B["🗄️ backup"]
    ```
 
 4. You answer "yes" from your phone. Your reply is the signature, and the agent executes and verifies.
@@ -54,7 +66,7 @@ flowchart LR
     A["🚨 Alert or order"] --> S["🗂️ Secretary<br/><i>investigates · prepares</i>"]
     S -->|"level 0–2"| X["⚡ Acts alone"]
     X --> V["✅ Verifies and reports"]
-    S -->|"level 3"| O["📜 Ready order<br/><i>order · why · seen · unknown<br/>sign · undo · valid if</i>"]
+    S -->|"level 3"| O["📜 Ready order<br/><i>order · why · seen · unknown<br/>sign · undo · valid if<br/>diagram</i>"]
     O --> G{"🎖️ You"}
     G -->|"sign"| X
     G -->|"send back"| S
@@ -73,12 +85,13 @@ flowchart LR
 
 When it hesitates between two levels, it applies the higher one. And a level isn't earned mid-incident: it's changed in writing, in the policy, when experience justifies it.
 
-### Three components
+### Four components
 
 | Component | What it does | Why |
 | --- | --- | --- |
 | **The policy** | The levels in writing, with examples, in the agent's instructions. | The agent knows what it can do on its own without asking every time, and you know what to expect from it. |
 | **Guardrails and keys** | The most common dangerous commands (delete, format, restart a node, force a push) blocked in the tool; and level 4, without credentials. | A guardrail turns a slip into an error the agent can see, and the policy tells it to ask then. It isn't a perimeter: an agent with admin access goes around it. What's off-limits is protected by removing the key. |
+| **The diagram** | Every order carries a diagram of what changes: the before and after, or the affected flow and where it can be undone. So does the report of a level 2 fix. **Without a diagram, it is not complete.** | A diagram reads at a glance, on a phone too, and shows what text hides: what depends on what and what the change drags along. If the agent can't draw it, it hasn't understood it. |
 | **The close of every turn** | Every turn ends with a verdict: ✅ resolved and verified, ❓ a concrete question with its options, ⏳ something that takes time and needs another look, 🆘 can't make progress. | You see at a glance what's yours to do: the ✅ you read whenever you like; the ❓ are the orders waiting for your signature. |
 
 ### What counts as preparing
@@ -90,7 +103,7 @@ Preparing is everything that **can't be seen from outside and can be thrown away
 1. **List what's irreversible** in your system: which nodes, which accounts, which actions. That is level 3; what it must never do is level 4.
 2. **Write the levels into the agent's policy**, with examples from your system, not generic ones. Put at the top what it does without asking; otherwise it will ask too much.
 3. **Put guardrails** on the most common level 3 commands and **take away the keys** for level 4. The credential for what's off-limits lives where only you can reach it.
-4. **Fix the format of the close and of the order.** With a template, reviewing ten orders costs what reviewing one does. Have every order say when it stops being valid, and have the agent check that before executing it.
+4. **Fix the format of the close and of the order, diagram included.** An order without a diagram goes back unread. With a template, reviewing ten orders costs what reviewing one does. Have every order say when it stops being valid, and have the agent check that before executing it.
 5. **Review the levels with data.** If you always sign one class of orders untouched, it may drop a level. If a ✅ turned out not to be resolved, that class goes up one.
 
 ## Risks and safeguards
