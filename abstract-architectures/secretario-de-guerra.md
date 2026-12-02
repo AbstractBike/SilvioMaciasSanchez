@@ -7,7 +7,7 @@
 | | |
 | --- | --- |
 | **Problem** | Entweder führt der Agent allein aus, und eine unumkehrbare Aktion geht raus, ohne dass jemand hinsieht, oder du fragst bei jedem Schritt nach Erlaubnis und machst am Ende die Arbeit selbst. |
-| **Lösung** | Vorab aufgeschriebene Handlungsstufen: was der Agent allein tut (schauen, wiederherstellen, Umkehrbares reparieren) und was er dir als fertigen Befehl hinlegt, den du liest, unterschreibst und ausführst. |
+| **Lösung** | Vorab aufgeschriebene Handlungsstufen: was der Agent allein tut (schauen, wiederherstellen, Umkehrbares reparieren) und was er dir als fertigen Befehl mit Diagramm hinlegt, den du liest, unterschreibst und ausführst. |
 | **Verwende es für** | Agenten, die echte Systeme bedienen: Bereitschaft für die Infrastruktur, Deployments, Daten, Geld, Mails an Menschen. |
 | **Verwende es nicht für** | Einen Agenten, der nicht prüfen kann, was er tut: Ohne Verifikation ist keine Stufe sicher, und alles sollte über dich laufen. |
 | **Gemessen wird es an** | Aktionen über seiner Stufe (sollten null sein), allein geschlossenen und verifizierten Vorfällen, Befehlen, die du unverändert unterschreibst, und der Zeit bis zur Lösung. |
@@ -26,7 +26,7 @@ Die **War meeting** ist eine Chatgruppe, in der die Alarme einer Serverflotte ei
 
 1. Ein Alarm kommt: Der Backup-Dienst eines Knotens schlägt fehl. Der Agent schaut in die Logs (Stufe 0), sieht, dass der Ziel-Datenträger ausgehängt wurde, hängt ihn mit der bereits deklarierten Konfiguration wieder ein und startet den Dienst neu (Stufe 1). Er prüft, ob das Backup läuft, und schließt mit **✅ GELÖST**.
 2. Ein weiterer Alarm: Ein Dienst startet nach einem Update nicht, weil eine Option umbenannt wurde. Der Agent korrigiert die Option im Repository, committet, deployt diesen Knoten und verifiziert (Stufe 2). Er berichtet in vier Zeilen und schließt mit **✅**.
-3. Ein dritter: Die Platte eines Knotens ist zu 95 % voll wegen eines Datenvolumes, das er nicht selbst angelegt hat. Es zu löschen ist Stufe 3, also rührt er es nicht an. Er legt den Befehl bereit und schließt mit einer Frage:
+3. Ein dritter: Die Platte eines Knotens ist zu 95 % voll wegen eines Datenvolumes, das er nicht selbst angelegt hat. Es zu löschen ist Stufe 3, also rührt er es nicht an. Er legt den Befehl mit seinem Diagramm bereit und schließt mit einer Frage:
 
    ```
    BEFEHL        media-cache auf web-2 löschen (180 GB)
@@ -37,6 +37,18 @@ Die **War meeting** ist eine Chatgruppe, in der die Alarme einer Serverflotte ei
    RÜCKGÄNGIG    aus dem gestrigen Backup wiederherstellen (≈40 Min.)
    GILT WENN     das Volume weiterhin nicht eingehängt ist
    ❓ Lösche ich media-cache oder vergrößere ich die Platte?
+   ```
+
+   ```mermaid
+   flowchart LR
+       subgraph vorher["web-2 heute · 95 %"]
+           D1["💾 Daten · 60 %"] ~~~ C1["🗑️ media-cache · 35 %"]
+       end
+       subgraph nachher["web-2 nach der Unterschrift · 60 %"]
+           D2["💾 Daten · 60 %"]
+       end
+       vorher -->|"UNTERSCHRIFT: löschen"| nachher
+       C1 -.->|"RÜCKGÄNGIG: gestriges Backup"| B["🗄️ Backup"]
    ```
 
 4. Du antwortest vom Handy mit „ja“. Deine Antwort ist die Unterschrift, und der Agent führt aus und verifiziert.
@@ -54,7 +66,7 @@ flowchart LR
     A["🚨 Alarm oder Befehl"] --> S["🗂️ Sekretär<br/><i>untersucht · bereitet vor</i>"]
     S -->|"Stufe 0–2"| X["⚡ Handelt allein"]
     X --> V["✅ Verifiziert und berichtet"]
-    S -->|"Stufe 3"| O["📜 Fertiger Befehl<br/><i>was · warum · geprüft · unklar<br/>Unterschrift · rückgängig · gilt wenn</i>"]
+    S -->|"Stufe 3"| O["📜 Fertiger Befehl<br/><i>was · warum · geprüft · unklar<br/>Unterschrift · rückgängig · gilt wenn<br/>Diagramm</i>"]
     O --> G{"🎖️ Du"}
     G -->|"unterschreibt"| X
     G -->|"gibt zurück"| S
@@ -73,12 +85,13 @@ flowchart LR
 
 Zögert er zwischen zwei Stufen, gilt die höhere. Und eine Stufe gewinnt man nicht mitten in einem Vorfall: Man ändert sie schriftlich in der Policy, wenn die Erfahrung es rechtfertigt.
 
-### Drei Bausteine
+### Vier Bausteine
 
 | Baustein | Was er tut | Warum |
 | --- | --- | --- |
 | **Die Policy** | Die Stufen schriftlich, mit Beispielen, in den Anweisungen des Agenten. | Der Agent weiß, was er allein tun darf, ohne jedes Mal zu fragen, und du weißt, was du von ihm erwarten kannst. |
 | **Leitplanken und Schlüssel** | Die häufigsten gefährlichen Befehle (löschen, formatieren, einen Knoten neu starten, einen Push erzwingen) sind im Werkzeug gesperrt; die der Stufe 4 haben keine Zugangsdaten. | Eine Leitplanke macht aus einem Versehen einen Fehler, den der Agent sieht, und die Policy sagt ihm, dass er dann fragen soll. Sie ist kein Perimeter: Ein Agent mit Administratorzugriff umgeht sie. Das Tabu schützt man, indem man den Schlüssel wegnimmt. |
+| **Das Diagramm** | Jeder Befehl enthält ein Diagramm dessen, was sich ändert: vorher und nachher oder der betroffene Ablauf und wo er sich zurücknehmen lässt. Ebenso der Bericht einer Reparatur der Stufe 2. **Ohne Diagramm ist er nicht vollständig.** | Ein Diagramm liest sich auf einen Blick, auch auf dem Handy, und zeigt, was der Text verbirgt: was wovon abhängt und was die Änderung mitzieht. Wenn der Agent es nicht zeichnen kann, hat er es nicht verstanden. |
 | **Der Abschluss jeder Runde** | Jede Runde endet mit einem Urteil: ✅ gelöst und verifiziert, ❓ eine konkrete Frage mit ihren Optionen, ⏳ etwas, das dauert und später noch einmal angesehen werden muss, 🆘 er kommt nicht weiter. | Du siehst auf einen Blick, was an dir liegt: Die ✅ liest du, wann du willst; die ❓ sind die Befehle, die auf deine Unterschrift warten. |
 
 ### Was als Vorbereiten zählt
@@ -90,7 +103,7 @@ Vorbereiten ist alles, was **von außen nicht zu sehen ist und sich wegwerfen l�
 1. **Liste auf, was in deinem System unumkehrbar ist:** welche Knoten, welche Konten, welche Aktionen. Das ist Stufe 3; was er nie tun darf, ist Stufe 4.
 2. **Schreibe die Stufen in die Policy des Agenten**, mit Beispielen aus deinem System, nicht allgemeinen. Setze nach oben, was er ohne Rückfrage tut; sonst fragt er zu viel.
 3. **Setze Leitplanken** an die häufigsten Befehle der Stufe 3 und **nimm ihm die Schlüssel** der Stufe 4 weg. Die Zugangsdaten für das Tabu liegen dort, wo nur du hinkommst.
-4. **Lege das Format für Abschluss und Befehl fest.** Mit einer Vorlage kostet es so viel, zehn Befehle zu prüfen, wie einen. Jeder Befehl soll sagen, wann er nicht mehr gilt, und der Agent soll das prüfen, bevor er ihn ausführt.
+4. **Lege das Format für Abschluss und Befehl fest, Diagramm inklusive.** Ein Befehl ohne Diagramm geht ungelesen zurück. Mit einer Vorlage kostet es so viel, zehn Befehle zu prüfen, wie einen. Jeder Befehl soll sagen, wann er nicht mehr gilt, und der Agent soll das prüfen, bevor er ihn ausführt.
 5. **Überprüfe die Stufen anhand von Daten.** Wenn du eine Klasse von Befehlen immer unverändert unterschreibst, rutscht sie vielleicht eine Stufe tiefer. Wenn sich ein ✅ als nicht gelöst herausstellt, steigt diese Klasse eine Stufe auf.
 
 ## Risiken und Schutzmaßnahmen
