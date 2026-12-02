@@ -7,7 +7,7 @@
 | | |
 | --- | --- |
 | **Problema** | O el agente ejecuta solo y una acción irreversible sale sin que nadie la mire, o le pides permiso a cada paso y acabas haciendo tú el trabajo. |
-| **Solución** | Niveles de actuación escritos de antemano: lo que el agente hace solo (mirar, restaurar, arreglar lo revertible) y lo que te deja preparado como una orden lista para que tú la leas, la firmes y la ejecutes. |
+| **Solución** | Niveles de actuación escritos de antemano: lo que el agente hace solo (mirar, restaurar, arreglar lo revertible) y lo que te deja preparado como una orden lista, con su diagrama, para que tú la leas, la firmes y la ejecutes. |
 | **Úsalo para** | Agentes que operan sistemas reales: guardias de infraestructura, despliegues, datos, dinero, correo a personas. |
 | **No lo uses para** | Un agente que no puede comprobar lo que hace: sin verificación, ningún nivel es seguro y todo debería pasar por ti. |
 | **Se mide por** | Acciones por encima de su nivel (deben ser cero), incidentes que cierra solo y verificados, órdenes que firmas sin cambios y tiempo hasta resolver. |
@@ -26,7 +26,7 @@ La **War meeting** es un grupo de chat donde caen las alertas de una flota de se
 
 1. Llega una alerta: falla el servicio de copias de un nodo. El agente mira los logs (nivel 0), ve que el disco de destino se desmontó, lo vuelve a montar con la configuración ya declarada y reinicia el servicio (nivel 1). Comprueba que la copia corre y cierra con **✅ RESUELTO**.
 2. Otra alerta: un servicio no arranca tras una actualización por una opción renombrada. El agente corrige la opción en el repositorio, hace commit, despliega ese nodo y verifica (nivel 2). Lo cuenta en cuatro líneas y cierra con **✅**.
-3. Una tercera: el disco de un nodo está al 95 % por un volumen de datos que no creó él. Borrarlo es nivel 3, así que no lo toca. Deja la orden preparada y cierra con una pregunta:
+3. Una tercera: el disco de un nodo está al 95 % por un volumen de datos que no creó él. Borrarlo es nivel 3, así que no lo toca. Deja la orden preparada, con su diagrama, y cierra con una pregunta:
 
    ```
    ORDEN  borrar el volumen media-cache de web-2 (180 GB)
@@ -37,6 +37,18 @@ La **War meeting** es un grupo de chat donde caen las alertas de una flota de se
    DESHACE  restaurar desde la copia de ayer (≈40 min)
    VALE SI  el volumen sigue sin montar
    ❓ ¿Borro media-cache o amplío el disco?
+   ```
+
+   ```mermaid
+   flowchart LR
+       subgraph antes["web-2 hoy · 95 %"]
+           D1["💾 datos · 60 %"] ~~~ C1["🗑️ media-cache · 35 %"]
+       end
+       subgraph despues["web-2 tras firmar · 60 %"]
+           D2["💾 datos · 60 %"]
+       end
+       antes -->|"FIRMA: borrar"| despues
+       C1 -.->|"DESHACE: copia de ayer"| B["🗄️ copia"]
    ```
 
 4. Contestas «sí» desde el móvil. Tu respuesta es la firma, y el agente ejecuta y verifica.
@@ -54,7 +66,7 @@ flowchart LR
     A["🚨 Alerta u orden"] --> S["🗂️ Secretario<br/><i>investiga · prepara</i>"]
     S -->|"nivel 0–2"| X["⚡ Actúa solo"]
     X --> V["✅ Verifica y cuenta"]
-    S -->|"nivel 3"| O["📜 Orden lista<br/><i>qué · por qué · visto · no sé<br/>firma · deshace · vale si</i>"]
+    S -->|"nivel 3"| O["📜 Orden lista<br/><i>qué · por qué · visto · no sé<br/>firma · deshace · vale si<br/>diagrama</i>"]
     O --> G{"🎖️ Tú"}
     G -->|"firma"| X
     G -->|"devuelve"| S
@@ -73,12 +85,13 @@ flowchart LR
 
 Cuando duda entre dos niveles, aplica el de arriba. Y un nivel no se gana a mitad de incidente: se cambia por escrito, en la política, cuando la experiencia lo justifica.
 
-### Tres componentes
+### Cuatro componentes
 
 | Componente | Qué hace | Por qué |
 | --- | --- | --- |
 | **La política** | Los niveles por escrito, con ejemplos, en las instrucciones del agente. | El agente sabe qué puede hacer solo sin preguntarlo cada vez, y tú sabes qué esperar de él. |
 | **Barandillas y llaves** | Las órdenes peligrosas más comunes (borrar, formatear, reiniciar un nodo, forzar un push) bloqueadas en la herramienta; y las del nivel 4, sin credenciales. | Una barandilla convierte un despiste en un error que el agente ve, y la política le dice que entonces pregunte. No es un perímetro: un agente con acceso de administrador la rodea. Lo vedado se protege quitando la llave. |
+| **El diagrama** | Cada orden lleva un diagrama de lo que cambia: el antes y el después, o el flujo afectado y por dónde se deshace. Lo mismo el informe de un arreglo de nivel 2. **Sin diagrama, no está completa.** | Un diagrama se lee de un vistazo, también en el móvil, y enseña lo que el texto esconde: qué depende de qué y qué arrastra el cambio. Si el agente no sabe dibujarlo, es que no lo ha entendido. |
 | **El cierre de cada turno** | Cada turno termina con un veredicto: ✅ resuelto y verificado, ❓ una pregunta concreta con sus opciones, ⏳ algo que tarda y hay que volver a mirar, 🆘 no puede avanzar. | Sabes de un vistazo qué te toca: los ✅ se leen cuando quieras; los ❓ son las órdenes que esperan tu firma. |
 
 ### Qué cuenta como preparar
@@ -90,7 +103,7 @@ Preparar es todo lo que **no se ve desde fuera y se puede tirar**: leer, constru
 1. **Haz la lista de lo irreversible** en tu sistema: qué nodos, qué cuentas, qué acciones. Eso es el nivel 3; lo que nunca debe hacer, el 4.
 2. **Escribe los niveles en la política del agente**, con ejemplos de tu sistema, no genéricos. Pon arriba lo que hace sin preguntar; si no, preguntará de más.
 3. **Pon barandillas** a las órdenes del nivel 3 más comunes y **quítale las llaves** del nivel 4. La credencial de lo vedado vive donde solo llegas tú.
-4. **Fija el formato del cierre y de la orden.** Con una plantilla, revisar diez órdenes cuesta lo que revisar una. Que cada orden diga cuándo deja de valer y que el agente lo compruebe antes de ejecutarla.
+4. **Fija el formato del cierre y de la orden, diagrama incluido.** Una orden sin diagrama se devuelve sin leerla. Con una plantilla, revisar diez órdenes cuesta lo que revisar una. Que cada orden diga cuándo deja de valer y que el agente lo compruebe antes de ejecutarla.
 5. **Revisa los niveles con datos.** Si una clase de órdenes la firmas siempre sin tocar, quizá baje un nivel. Si un ✅ resultó no estar resuelto, esa clase sube uno.
 
 ## Riesgos y salvaguardas
