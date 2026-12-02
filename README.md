@@ -17,7 +17,7 @@ Cada patrón se lee en unos minutos y empieza con un resumen de una frase y una 
 | [**Seguimiento de costes**](abstract-architectures/seguimiento-de-costes.md) | Cada commit de una IA dice qué modelo lo escribió y cuánto costó. | 6 min |
 | [**Llaves de miel**](abstract-architectures/llaves-de-miel.md) | Una clave real e inofensiva donde no debería salir nunca; si sale, te avisa quien la emitió. | 7 min |
 | [**Propósito sobre personalidad**](abstract-architectures/proposito-sobre-personalidad.md) | Que el entorno de tu agente no diga quién eres, sino a qué ha venido. | 7 min |
-| [**Secretario de guerra**](abstract-architectures/secretario-de-guerra.md) | La IA no ejecuta, pero lo prepara todo; la decisión y el gatillo se quedan contigo. | 7 min |
+| [**Secretario de guerra**](abstract-architectures/secretario-de-guerra.md) | La IA lo prepara todo y actúa sola hasta donde llega su nivel; por encima, decides tú. | 7 min |
 
 ### Cómo se relacionan
 
@@ -32,7 +32,7 @@ flowchart LR
     SC -.-> FO
     LM["🍯 Llaves de miel<br/><i>¿se ha filtrado?</i>"] -. "vigila sus almacenes" .-> FO
     PP["🎯 Propósito sobre personalidad<br/><i>el entorno como contexto</i>"] -. "reduce lo que sale" .- LM
-    SG["🎖️ Secretario de guerra<br/><i>prepara, no dispara</i>"] -. "vigilan sus llaves" .- LM
+    SG["🎖️ Secretario de guerra<br/><i>actúa por niveles</i>"] -. "vigilan sus llaves" .- LM
     IM -. "la capacidad sigue siendo tuya" .- SG
 ```
 
@@ -43,7 +43,7 @@ flowchart LR
 - **¿Commitean agentes en tus repos y no sabes cuánto cuestan?** Empieza por el [Seguimiento de costes](abstract-architectures/seguimiento-de-costes.md).
 - **¿Te preocupa que se filtre el contexto de tus agentes?** Empieza por las [Llaves de miel](abstract-architectures/llaves-de-miel.md).
 - **¿Tus agentes trabajan en tu máquina, entre tus carpetas?** Empieza por [Propósito sobre personalidad](abstract-architectures/proposito-sobre-personalidad.md).
-- **¿Quieres que un agente toque producción o dinero sin darle el gatillo?** Empieza por el [Secretario de guerra](abstract-architectures/secretario-de-guerra.md).
+- **¿Quieres que un agente opere tus sistemas sin darle todo el gatillo?** Empieza por el [Secretario de guerra](abstract-architectures/secretario-de-guerra.md).
 
 ### Cómo está escrito cada patrón
 

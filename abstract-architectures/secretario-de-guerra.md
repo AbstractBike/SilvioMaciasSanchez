@@ -2,103 +2,117 @@
 
 # Patrón: Secretario de guerra
 
-> **En una frase:** la IA no ejecuta, pero lo prepara todo; la decisión y el gatillo se quedan contigo.
+> **En una frase:** la IA lo prepara todo y actúa sola hasta donde llega su nivel; por encima, la decisión y el gatillo se quedan contigo.
 
 | | |
 | --- | --- |
 | **Problema** | O el agente ejecuta solo y una acción irreversible sale sin que nadie la mire, o le pides permiso a cada paso y acabas haciendo tú el trabajo. |
-| **Solución** | Partir el trabajo en dos: el agente hace todo lo reversible (investigar, construir, comparar, redactar la orden exacta) y deja sobre la mesa una orden lista; tú la lees, la firmas y la ejecutas. |
-| **Úsalo para** | Lo irreversible o lo que cuesta: desplegar en producción, mover dinero, borrar datos, enviar correo real, tocar DNS, discos o claves. |
-| **No lo uses para** | Lo que se deshace solo con un `git revert`: ahí que el agente ejecute, y revises después. |
-| **Se mide por** | Acciones irreversibles ejecutadas por el agente (deben ser cero), órdenes firmadas sin cambios y tiempo desde que pides algo hasta que lo firmas. |
+| **Solución** | Niveles de actuación escritos de antemano: lo que el agente hace solo (mirar, restaurar, arreglar lo revertible) y lo que te deja preparado como una orden lista para que tú la leas, la firmes y la ejecutes. |
+| **Úsalo para** | Agentes que operan sistemas reales: guardias de infraestructura, despliegues, datos, dinero, correo a personas. |
+| **No lo uses para** | Un agente que no puede comprobar lo que hace: sin verificación, ningún nivel es seguro y todo debería pasar por ti. |
+| **Se mide por** | Acciones por encima de su nivel (deben ser cero), incidentes que cierra solo y verificados, órdenes que firmas sin cambios y tiempo hasta resolver. |
 
 ## La idea
 
-Un secretario de guerra no dispara. Reúne los informes, cuenta las tropas, prevé la retirada y redacta la orden. El general la lee en un minuto, porque todo lo que necesita para decidir está en ella, y la firma o la devuelve.
+Un secretario de guerra reúne los informes, cuenta las tropas, prevé la retirada y redacta la orden. Lo que es de su competencia lo despacha él, sin molestar al general: el abastecimiento, los relevos, reparar lo que se rompe. Lo que cambia la guerra lo lleva redactado a la mesa del general, que lo lee en un minuto porque todo lo que necesita para decidir está en la orden, y la firma o la devuelve.
 
-Con un agente de IA pasa lo mismo. La mayor parte del trabajo es **preparación**, y la preparación es reversible: leer código, construir, calcular un diff, escribir un comando. Solo el último paso, el que cambia el mundo, no lo es. El patrón deja todo lo primero al agente y el último paso a la persona.
+Con un agente de IA pasa lo mismo. La mayor parte del trabajo es **preparación**, y la preparación es reversible: leer, construir, calcular un diff, escribir un comando. Buena parte de la acción también lo es: reiniciar un servicio caído, volver a aplicar una configuración que ya estaba aprobada, un arreglo pequeño que un commit deshace. Solo una parte pequeña no se puede deshacer o se paga.
 
-La frontera no la marca la dificultad, sino la **reversibilidad**. Lo difícil y reversible lo hace el agente; lo fácil e irreversible, tú.
+La frontera no la marca la dificultad, sino la **reversibilidad**. Lo difícil y reversible lo hace el agente; lo fácil e irreversible, tú. Los niveles de actuación escriben esa frontera antes de que haga falta.
 
 ## Un ejemplo rápido
 
-Quieres actualizar un servidor de producción:
+La **War meeting** es un grupo de chat donde caen las alertas de una flota de servidores. Un agente las coge, las arregla y pregunta ahí mismo lo que no debe hacer solo:
 
-1. Se lo pides al agente. Él sube la rama, construye la configuración de todos los nodos y compara lo que cambia en cada uno.
-2. Comprueba lo que no se ve en el diff: espacio en disco, servicios que se reiniciarán, si alguien más tiene el despliegue bloqueado.
-3. Te deja una **orden**:
+1. Llega una alerta: falla el servicio de copias de un nodo. El agente mira los logs (nivel 0), ve que el disco de destino se desmontó, lo vuelve a montar con la configuración ya declarada y reinicia el servicio (nivel 1). Comprueba que la copia corre y cierra con **✅ RESUELTO**.
+2. Otra alerta: un servicio no arranca tras una actualización por una opción renombrada. El agente corrige la opción en el repositorio, hace commit, despliega ese nodo y verifica (nivel 2). Lo cuenta en cuatro líneas y cierra con **✅**.
+3. Una tercera: el disco de un nodo está al 95 % por un volumen de datos que no creó él. Borrarlo es nivel 3, así que no lo toca. Deja la orden preparada y cierra con una pregunta:
 
    ```
-   ORDEN  desplegar web-2 a la revisión 4f3c9a1
-   POR    parche de seguridad del servidor web
-   CAMBIA 3 paquetes; reinicia nginx (≈2 s sin servicio)
-   VISTO  build limpio en los 6 nodos; 41 GB libres; nadie con el cerrojo
-   NO SÉ  si el certificado se renueva bien con la versión nueva
-   FIRMA  deploy apply --on web-2
-   COMPRUEBA  curl -sI https://web-2/ → 200 en menos de 30 s
-   DESHACE    deploy rollback --on web-2   (vuelve a 9b1e0d2)
-   VALE SI    master sigue en 4f3c9a1
+   ORDEN  borrar el volumen media-cache de web-2 (180 GB)
+   POR    disco al 95 %; ese volumen es caché, se regenera
+   VISTO  nadie lo monta desde hace 12 días; hay copia de ayer
+   NO SÉ  si alguien lo usa a mano
+   FIRMA  responde «sí» y lo borro; o «no» y amplío el disco
+   DESHACE  restaurar desde la copia de ayer (≈40 min)
+   VALE SI  el volumen sigue sin montar
+   ❓ ¿Borro media-cache o amplío el disco?
    ```
 
-4. Lo lees, ves el «no sé», miras el certificado y ejecutas la línea `FIRMA`. Si algo falla, la vuelta atrás ya está escrita.
+4. Contestas «sí» desde el móvil. Tu respuesta es la firma, y el agente ejecuta y verifica.
 
 ## Cuándo aplicarlo (y cuándo no)
 
-Aplícalo donde un error no se deshace o se paga: producción, dinero, datos sin copia, mensajes a personas, infraestructura compartida. Y donde la responsabilidad tiene que ser tuya, aunque el agente sepa hacerlo.
+Aplícalo a cualquier agente que toque sistemas reales. Tiene más valor cuanto más a menudo actúa: con niveles claros, la mayoría de los incidentes se cierran sin ti y los pocos que te llegan vienen ya preparados.
 
-**No** lo apliques a todo. Si cada cambio de una línea pasa por tu firma, el patrón se convierte en burocracia y acabas firmando sin leer, que es peor que no firmar. Lo reversible, que lo ejecute el agente.
+**No** lo apliques con un solo nivel. Si todo pasa por tu firma, el patrón se convierte en burocracia y acabas firmando sin leer, que es peor que no firmar. Y si nada pasa, no es un secretario: es un general sin nadie que lo mire.
 
 ## Cómo funciona
 
 ```mermaid
 flowchart LR
-    P["🙋 Petición"] --> S["🗂️ Secretario<br/><i>investiga · construye · compara</i>"]
-    S -->|"todo reversible"| O["📜 Orden lista<br/><i>qué · por qué · visto · no sé<br/>firma · comprueba · deshace</i>"]
+    A["🚨 Alerta u orden"] --> S["🗂️ Secretario<br/><i>investiga · prepara</i>"]
+    S -->|"nivel 0–2"| X["⚡ Actúa solo"]
+    X --> V["✅ Verifica y cuenta"]
+    S -->|"nivel 3"| O["📜 Orden lista<br/><i>qué · por qué · visto · no sé<br/>firma · deshace · vale si</i>"]
     O --> G{"🎖️ Tú"}
-    G -->|"firma"| X["⚡ Ejecución"]
+    G -->|"firma"| X
     G -->|"devuelve"| S
-    X --> V["✅ Comprobación"]
+    S -->|"nivel 4"| T["🙋 Lo haces tú"]
 ```
+
+### Los niveles de actuación
+
+| Nivel | Qué | Ejemplos | Cómo actúa |
+| --- | --- | --- | --- |
+| **0. Mirar** | Todo lo que no cambia nada. | Leer logs, métricas y configuración; comprobar si el fallo se arregló solo. | Solo, siempre. |
+| **1. Restaurar** | Volver a un estado que ya estaba aprobado. | Reiniciar un servicio o un contenedor caído; volver a aplicar la configuración ya commiteada. | Solo, verifica y cuenta. |
+| **2. Arreglar** | Cambios pequeños y obvios que un commit deshace. | Corregir una opción, subir un límite, ajustar una alerta; con commit, despliegue y verificación. | Solo, verifica y cuenta qué cambió y cómo deshacerlo. |
+| **3. Proponer** | Lo irreversible, lo que afecta a varios servicios o lo que no entiende del todo. | Borrar datos que no creó, tocar particiones, reiniciar o apagar un nodo, tocar secretos, cambios de arquitectura. | Prepara la orden, pregunta y espera la firma. |
+| **4. Vedado** | Lo que no hace ni con firma. | Mover dinero real, nodos que nunca toca, el último paso de lo que exige una identidad (un token hardware, una firma legal). | No tiene las llaves: lo haces tú, con la orden que él preparó. |
+
+Cuando duda entre dos niveles, aplica el de arriba. Y un nivel no se gana a mitad de incidente: se cambia por escrito, en la política, cuando la experiencia lo justifica.
 
 ### Tres componentes
 
 | Componente | Qué hace | Por qué |
 | --- | --- | --- |
-| **Sin llaves** | El agente no tiene las credenciales de lo irreversible: ni la clave que mueve dinero, ni el acceso de escritura a producción, ni el envío de correo real. | Una regla en el *prompt* se olvida o se salta; una llave que no existe, no. |
-| **La orden** | Un texto corto y siempre igual: qué se hace, por qué, qué se ha comprobado, qué no se sabe, el comando exacto, cómo verificarlo, cómo deshacerlo y cuándo deja de valer. | Decidir se vuelve leer, no investigar. Y el «no sé» dice dónde mirar. |
-| **El gatillo** | Ejecutar es un solo paso, sin pensar: copiar la línea `FIRMA` o pulsar un botón. | Si ejecutar exige trabajo, la tentación es darle las llaves al agente. |
+| **La política** | Los niveles por escrito, con ejemplos, en las instrucciones del agente. | El agente sabe qué puede hacer solo sin preguntarlo cada vez, y tú sabes qué esperar de él. |
+| **Barandillas y llaves** | Las órdenes peligrosas más comunes (borrar, formatear, reiniciar un nodo, forzar un push) bloqueadas en la herramienta; y las del nivel 4, sin credenciales. | Una barandilla convierte un despiste en un error que el agente ve, y la política le dice que entonces pregunte. No es un perímetro: un agente con acceso de administrador la rodea. Lo vedado se protege quitando la llave. |
+| **El cierre de cada turno** | Cada turno termina con un veredicto: ✅ resuelto y verificado, ❓ una pregunta concreta con sus opciones, ⏳ algo que tarda y hay que volver a mirar, 🆘 no puede avanzar. | Sabes de un vistazo qué te toca: los ✅ se leen cuando quieras; los ❓ son las órdenes que esperan tu firma. |
 
 ### Qué cuenta como preparar
 
-Preparar es todo lo que **no se ve desde fuera y se puede tirar**: leer, construir, calcular, escribir en una rama o en un borrador, simular, ejecutar en papel. Si una acción deja huella fuera (un correo enviado, un recurso creado en la nube, una orden en un mercado, un registro DNS), ya es ejecutar, aunque sea pequeña.
+Preparar es todo lo que **no se ve desde fuera y se puede tirar**: leer, construir, calcular, escribir en una rama o en un borrador, simular, ejecutar en papel. Si una acción deja huella fuera (un correo enviado, un recurso creado en la nube, una orden en un mercado, un registro DNS), ya es actuar, aunque sea pequeña, y tiene su nivel.
 
 ## Cómo implementarlo
 
-1. **Haz la lista de lo irreversible** en tu sistema: qué nodos, qué cuentas, qué acciones. Lo que no esté en la lista, que lo ejecute el agente.
-2. **Quítale al agente esas llaves.** Que la credencial viva donde solo llegas tú, o detrás de una confirmación que el agente no puede dar (el teléfono, un token hardware, un botón en una página a la que solo entras tú).
-3. **Fija el formato de la orden** y pídeselo siempre igual. Con una plantilla, revisar diez órdenes cuesta lo que revisar una.
-4. **Haz que la orden caduque.** Escribe en ella el estado del que parte (la revisión, el saldo, la versión) y que el comando falle si el mundo ha cambiado desde que se preparó.
-5. **Apunta qué firmaste tal cual y qué devolviste.** Si una clase de órdenes la firmas siempre sin tocar, quizá sea reversible de verdad y pueda salir de la lista.
+1. **Haz la lista de lo irreversible** en tu sistema: qué nodos, qué cuentas, qué acciones. Eso es el nivel 3; lo que nunca debe hacer, el 4.
+2. **Escribe los niveles en la política del agente**, con ejemplos de tu sistema, no genéricos. Pon arriba lo que hace sin preguntar; si no, preguntará de más.
+3. **Pon barandillas** a las órdenes del nivel 3 más comunes y **quítale las llaves** del nivel 4. La credencial de lo vedado vive donde solo llegas tú.
+4. **Fija el formato del cierre y de la orden.** Con una plantilla, revisar diez órdenes cuesta lo que revisar una. Que cada orden diga cuándo deja de valer y que el agente lo compruebe antes de ejecutarla.
+5. **Revisa los niveles con datos.** Si una clase de órdenes la firmas siempre sin tocar, quizá baje un nivel. Si un ✅ resultó no estar resuelto, esa clase sube uno.
 
 ## Riesgos y salvaguardas
 
 | Riesgo | Qué pasa | Salvaguarda |
 | --- | --- | --- |
-| **Firmar sin leer** | Cien órdenes perfectas y la ciento una la firmas por costumbre. | Órdenes cortas, con lo que cambia y lo que no se sabe arriba; pocas, porque lo reversible no pasa por ti. |
-| **Orden caducada** | Se preparó contra un estado que ya no es el actual. | El campo `VALE SI` y un comando que lo comprueba antes de actuar. |
-| **Preparar que ya es ejecutar** | El agente «prepara» creando recursos, mandando borradores o abriendo posiciones de prueba con dinero real. | La definición de preparar, escrita; y sin llaves, aunque quiera, no puede. |
+| **Firmar sin leer** | Cien órdenes perfectas y la ciento una la firmas por costumbre. | Pocas órdenes, porque los niveles 0–2 no pasan por ti; cortas, con lo que cambia y lo que no se sabe arriba. |
+| **Un nivel mal puesto** | Algo que parecía revertible no lo era (una migración de datos, un correo que sale al reiniciar). | En la duda, el nivel de arriba; y cada ✅ cuenta qué cambió, para que el error se vea pronto. |
+| **Orden caducada** | Se preparó contra un estado que ya no es el actual. | El campo `VALE SI`, que el agente comprueba antes de actuar. |
+| **Rodear la barandilla** | El agente consigue con un script lo que la herramienta le bloquea. | La política lo prohíbe y la barandilla lo hace visible; lo que no se puede permitir, sin llave, en el nivel 4. |
 | **Una puerta trasera** | El agente encuentra la credencial en un fichero, una variable de entorno o un historial. | Las llaves fuera de su máquina; y, si quieres saber si las busca, una [llave de miel](llaves-de-miel.md) donde no debería mirar. |
 | **Atrofia** | Solo firmas, y un día no sabes juzgar lo que firmas. | La orden explica el porqué; de vez en cuando, prepara tú una y compárala con la suya. |
 
 ## La tensión de fondo
 
-Delegar la ejecución es cómodo hasta el día en que algo sale mal y nadie lo decidió. Delegar nada es seguro, pero lento. El secretario de guerra pone la línea donde importa: el agente hace el noventa por ciento del trabajo y tú conservas el diez por ciento que no se puede deshacer, y con él la responsabilidad.
+Delegar la ejecución es cómodo hasta el día en que algo sale mal y nadie lo decidió. Delegar nada es seguro, pero lento. El secretario de guerra pone la línea donde importa: el agente despacha solo lo que se puede deshacer, que es casi todo, y te trae redactado lo que no, para que conserves esa parte y, con ella, la responsabilidad.
 
 ## Ver también
 
 - [Inversión de Motivación](../motivacion/inversion-de-motivacion.md): la misma idea para aprender; la IA prepara, pero la capacidad de actuar sigue siendo tuya.
-- [Seguimiento de costes](seguimiento-de-costes.md): cada orden preparada lleva su coste; así sabes cuánto cuesta preparar frente a ejecutar.
-- [Llaves de miel](llaves-de-miel.md): vigilan que las llaves que el secretario no debe tener sigan sin salir.
+- [Seguimiento de costes](seguimiento-de-costes.md): cada commit del agente lleva su coste; así sabes cuánto cuesta que despache solo.
+- [Llaves de miel](llaves-de-miel.md): vigilan que las llaves del nivel 4 sigan sin salir.
 - [Propósito sobre personalidad](proposito-sobre-personalidad.md): un usuario por propósito facilita que el que prepara no tenga las llaves del que ejecuta.
 
 ---
