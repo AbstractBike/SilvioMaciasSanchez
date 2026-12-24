@@ -18,6 +18,7 @@ Cada patrón se lee en unos minutos y empieza con un resumen de una frase y una 
 | [**Llaves de miel**](abstract-architectures/llaves-de-miel.md) | Una clave real e inofensiva donde no debería salir nunca; si sale, te avisa quien la emitió. | 7 min |
 | [**Propósito sobre personalidad**](abstract-architectures/proposito-sobre-personalidad.md) | Que el entorno de tu agente no diga quién eres, sino a qué ha venido. | 7 min |
 | [**Secretario de guerra**](abstract-architectures/secretario-de-guerra.md) | La IA lo prepara todo y actúa sola hasta donde llega su nivel; por encima, decides tú. | 7 min |
+| [**Nodo lógico**](abstract-architectures/nodo-logico.md) | Muchas máquinas, un solo árbol de trabajo con la misma ruta en todas. | 7 min |
 
 ### Cómo se relacionan
 
@@ -34,6 +35,8 @@ flowchart LR
     PP["🎯 Propósito sobre personalidad<br/><i>el entorno como contexto</i>"] -. "reduce lo que sale" .- LM
     SG["🎖️ Secretario de guerra<br/><i>actúa por niveles</i>"] -. "vigilan sus llaves" .- LM
     IM -. "la capacidad sigue siendo tuya" .- SG
+    NL["🧭 Nodo lógico<br/><i>la misma ruta en todas</i>"] -. "qué nombres lleva" .- PP
+    NL -. "dónde trabaja" .- SG
 ```
 
 - **¿Usas la IA para aprender o crear?** Empieza por la [Inversión de Motivación](motivacion/inversion-de-motivacion.md).
@@ -44,6 +47,7 @@ flowchart LR
 - **¿Te preocupa que se filtre el contexto de tus agentes?** Empieza por las [Llaves de miel](abstract-architectures/llaves-de-miel.md).
 - **¿Tus agentes trabajan en tu máquina, entre tus carpetas?** Empieza por [Propósito sobre personalidad](abstract-architectures/proposito-sobre-personalidad.md).
 - **¿Quieres que un agente opere tus sistemas sin darle todo el gatillo?** Empieza por el [Secretario de guerra](abstract-architectures/secretario-de-guerra.md).
+- **¿Trabajan varios agentes en varias máquinas y cada una está ordenada a su manera?** Empieza por el [Nodo lógico](abstract-architectures/nodo-logico.md).
 
 ### Cómo está escrito cada patrón
 
