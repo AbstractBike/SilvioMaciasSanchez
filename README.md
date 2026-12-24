@@ -18,6 +18,7 @@ Jedes Muster liest sich in wenigen Minuten und beginnt mit einer Zusammenfassung
 | [**Honigschlüssel**](abstract-architectures/llaves-de-miel.md) | Ein echter, harmloser Schlüssel an einem Ort, an dem er nie auftauchen dürfte; taucht er doch auf, meldet sich der Aussteller bei dir. | 7 Min. |
 | [**Zweck vor Persönlichkeit**](abstract-architectures/proposito-sobre-personalidad.md) | Die Umgebung deines Agenten soll nicht verraten, wer du bist, sondern wozu er da ist. | 7 Min. |
 | [**Kriegssekretär**](abstract-architectures/secretario-de-guerra.md) | Die KI bereitet alles vor und handelt allein, so weit ihre Stufe reicht; darüber entscheidest du. | 7 Min. |
+| [**Logischer Knoten**](abstract-architectures/nodo-logico.md) | Viele Maschinen, ein einziger Arbeitsbaum mit demselben Pfad auf allen. | 7 Min. |
 
 ### Wie sie zusammenhängen
 
@@ -34,6 +35,8 @@ flowchart LR
     PP["🎯 Zweck vor Persönlichkeit<br/><i>die Umgebung als Kontext</i>"] -. "verringert, was nach außen dringt" .- LM
     SG["🎖️ Kriegssekretär<br/><i>handelt nach Stufen</i>"] -. "überwachen seine Schlüssel" .- LM
     IM -. "die Fähigkeit bleibt deine" .- SG
+    NL["🧭 Logischer Knoten<br/><i>überall derselbe Pfad</i>"] -. "welche Namen er trägt" .- PP
+    NL -. "wo er arbeitet" .- SG
 ```
 
 - **Nutzt du KI, um zu lernen oder zu erschaffen?** Fang mit der [Motivationsumkehr](motivacion/inversion-de-motivacion.md) an.
@@ -44,6 +47,7 @@ flowchart LR
 - **Macht dir Sorgen, dass der Kontext deiner Agenten durchsickern könnte?** Fang mit den [Honigschlüsseln](abstract-architectures/llaves-de-miel.md) an.
 - **Arbeiten deine Agenten auf deinem Rechner, zwischen deinen Ordnern?** Fang mit [Zweck vor Persönlichkeit](abstract-architectures/proposito-sobre-personalidad.md) an.
 - **Möchtest du, dass ein Agent deine Systeme bedient, ohne ihm den ganzen Abzug zu überlassen?** Fang mit dem [Kriegssekretär](abstract-architectures/secretario-de-guerra.md) an.
+- **Arbeiten mehrere Agenten auf mehreren Maschinen, und jede ist anders organisiert?** Fang mit dem [Logischen Knoten](abstract-architectures/nodo-logico.md) an.
 
 ### Wie jedes Muster aufgebaut ist
 
