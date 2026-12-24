@@ -20,17 +20,19 @@ El nodo lógico le da la vuelta: **la ruta es la identidad y la máquina es un d
 
 La raíz no está bajo `/home` a propósito. El directorio personal cambia con el usuario y con el sistema; una ruta propia, no.
 
-La segunda mitad de la idea es que **cada carpeta dice cuánto vale lo que hay dentro**. Hay una fuente de verdad que no se toca, una copia canónica que siempre está limpia y una zona de trabajo que se puede vaciar sin avisar. Con eso, el agente sabe dónde puede ensuciar sin preguntarlo.
+La segunda mitad de la idea es que **cada zona dice cuánto vale lo que hay dentro**. Hay una fuente de verdad que no se toca, una copia canónica que siempre está limpia y una zona de trabajo que se puede vaciar sin avisar. Con eso, el agente sabe dónde puede ensuciar sin preguntarlo.
+
+El nodo lógico es solo la estructura. Los nombres los pone encima [Propósito sobre personalidad](proposito-sobre-personalidad.md): qué se llama cómo, qué se ve al llegar y qué va oculto. Si cambia el propósito, cambian los nombres y las zonas siguen siendo las mismas.
 
 ## Un ejemplo rápido
 
 Tienes un portátil, una torre y un servidor. Dos agentes trabajan a la vez en el repo `tienda`:
 
-1. El primero clona en `/logical-node/workbench/tienda--claude-pagos`. El segundo, en `/logical-node/workbench/tienda--claude-buscador`. Cada uno ensucia lo suyo.
-2. Mientras tanto, `/logical-node/repositories/mit/tienda` sigue limpio y en la rama principal: es donde miras tú, y donde mira cualquier otro agente que solo necesite leer.
+1. El primero clona en `/logical-node/work/tienda--claude-pagos`. El segundo, en `/logical-node/work/tienda--claude-buscador`. Cada uno ensucia lo suyo.
+2. Mientras tanto, `/logical-node/src/tienda` sigue limpio y en la rama principal: es donde miras tú, y donde mira cualquier otro agente que solo necesite leer.
 3. El primero termina, integra los commits que el otro ya ha subido y empuja los suyos.
-4. Al día siguiente, un agente en el servidor recibe la instrucción «lee `/logical-node/repositories/mit/tienda/README.md`». La ruta es la misma, aunque la máquina sea otra.
-5. Alguien vacía `workbench/`. No se pierde nada, porque nada vivía solo ahí.
+4. Al día siguiente, un agente en el servidor recibe la instrucción «lee `/logical-node/src/tienda/README.md`». La ruta es la misma, aunque la máquina sea otra.
+5. Alguien vacía `work/`. No se pierde nada, porque nada vivía solo ahí.
 
 ## Cuándo aplicarlo (y cuándo no)
 
@@ -52,16 +54,28 @@ flowchart LR
 
 ### El árbol
 
+Este es el árbol de un nodo con el propósito `logical`: razonar, construir y operar.
+
 ```
 /logical-node/
-├── AGENTS.md              el contrato: qué es cada carpeta y qué se puede hacer
-├── .repositories/         repos bare: la fuente de verdad local
-├── repositories/          checkouts canónicos, siempre limpios
-│   ├── logical-license/   lo propio
-│   ├── mit/  apache-2.0/  lo ajeno, por su licencia
-│   └── .archivo/          lo retirado, de solo lectura
-└── workbench/             trabajo efímero: <repo>--<agente>[-<tarea>]
+├── AGENTS.md     el contrato: qué es cada carpeta y qué se puede hacer
+├── src/          lo canónico: un checkout limpio por repo, src/<repo>
+├── work/         lo efímero: <repo>--<agente>[-<tarea>]
+├── .bare/        la verdad: repos bare
+└── .archive/     lo retirado, de solo lectura
 ```
+
+### Dos capas: la estructura y el propósito
+
+La estructura fija las zonas. El propósito les pone nombre:
+
+| Zona (la estructura) | Qué vale | En un nodo `logical` | En un nodo `winner` |
+| --- | --- | --- | --- |
+| **La verdad** | No se toca a mano. | `.bare/` | `.bare/` |
+| **Lo canónico** | Siempre limpio. | `src/` | `strategies/` |
+| **Lo efímero** | Se vacía sin avisar. | `work/` | `work/` |
+
+El propósito puede añadir carpetas suyas, como `docs/` o `results/`, pero no cambia lo que vale cada zona. **Si un nombre o un nivel de la ruta choca con el propósito, manda el propósito.** Por eso la ruta no lleva la licencia, ni el cliente, ni el año: son datos del repo, no zonas, y viven en sus metadatos.
 
 ### Cuatro componentes
 
@@ -69,29 +83,29 @@ flowchart LR
 | --- | --- | --- |
 | **La ruta única** | La misma raíz absoluta en todas las máquinas, fuera del directorio personal. | Las instrucciones, los scripts y las notas de un agente valen en cualquier máquina sin traducirlos. |
 | **La declaración** | El árbol lo crea la configuración del sistema, versionada en git. Nadie lo crea a mano. | Una máquina nueva nace con el árbol completo, y las que ya existen no se van separando. |
-| **Las tres zonas** | `.repositories/` es la verdad, `repositories/` es lo canónico y `workbench/` es lo efímero. | El valor de un fichero se sabe por dónde está, y varios agentes trabajan a la vez sin pisarse. |
+| **Las tres zonas** | Separan la verdad, lo canónico y lo efímero. En un nodo `logical` son `.bare/`, `src/` y `work/`. | El valor de un fichero se sabe por dónde está, y varios agentes trabajan a la vez sin pisarse. |
 | **El contrato** | Un `AGENTS.md` en la raíz, el mismo fichero en todas las máquinas y también declarado. | El agente lo lee al llegar. Si una regla cambia, cambia en todas partes con un commit. |
 
 ### Las reglas del contrato
 
-- **Lo canónico es sagrado.** En `repositories/` solo hay checkouts limpios de la rama principal. Ni experimentos ni worktrees.
-- **Se trabaja en `workbench/`,** en una carpeta con el nombre del repo y el del agente. Se puede vaciar sin avisar: **nada que solo exista ahí es un resultado.**
+- **Lo canónico es sagrado.** En `src/` solo hay checkouts limpios de la rama principal. Ni experimentos ni worktrees.
+- **Se trabaja en `work/`,** en una carpeta con el nombre del repo y el del agente. Se puede vaciar sin avisar: **nada que solo exista ahí es un resultado.**
 - **Commitea pronto e integra.** Los commits de otros agentes se integran, no se pelean.
-- **La licencia se verifica, nunca se adivina.** La carpeta sale del fichero `LICENSE` del repo. Si no se puede leer, se pregunta. Así, antes de copiar una línea, la ruta ya te ha dicho de quién es y con qué permiso.
+- **La licencia se verifica, nunca se adivina.** Se lee del fichero `LICENSE` del repo antes de copiar una línea. Si no se puede leer, se pregunta. Para verlas todas de un vistazo, genera un índice a partir de esos ficheros; no lo escribas a mano.
 - **Se archiva, no se borra.** Un repo muerto sale de lo canónico, conserva su bare y deja escrito qué era, cuándo se retiró y por qué.
 
 ## Cómo implementarlo
 
-1. **Elige la raíz** y no la cambies: corta, absoluta y fuera de `/home`.
+1. **Elige la raíz** y no la cambies: corta, absoluta, fuera de `/home` y con el nombre del propósito, no el tuyo.
 2. **Declárala.** En NixOS bastan unas reglas de `systemd.tmpfiles` en un módulo común a todas las máquinas:
 
    ```nix
    systemd.tmpfiles.rules = map (d: "d /logical-node${d} 0755 logical users -") [
      ""
-     "/.repositories"
-     "/repositories"
-     "/repositories/logical-license"
-     "/workbench"
+     "/.bare"
+     "/src"
+     "/.archive"
+     "/work"
    ] ++ [
      "L+ /logical-node/AGENTS.md - - - - ${./AGENTS.md}"
    ];
@@ -107,21 +121,22 @@ flowchart LR
 | Riesgo | Qué pasa | Salvaguarda |
 | --- | --- | --- |
 | **Creer que sincroniza** | Buscas en el servidor un fichero que solo está en el portátil. | El contrato lo dice: lo que no se ha empujado a git no existe para las demás. |
-| **Trabajo que vive en lo efímero** | Alguien vacía `workbench/` y se lleva dos días sin commitear. | Commitear y empujar pronto. Antes de vaciar, comprobar que no quede nada sin subir. |
+| **Trabajo que vive en lo efímero** | Alguien vacía `work/` y se lleva dos días sin commitear. | Commitear y empujar pronto. Antes de vaciar, comprobar que no quede nada sin subir. |
 | **Un agente ensucia lo canónico** | Los demás leen un estado a medias creyendo que es el bueno. | La regla en el contrato y una comprobación que avise de los checkouts sucios. |
-| **`workbench/` crece sin fin** | Cada tarea deja un clon y nadie los retira. | Vaciarlo es parte del diseño: hazlo de forma periódica. |
+| **`work/` crece sin fin** | Cada tarea deja un clon y nadie los retira. | Vaciarlo es parte del diseño: hazlo de forma periódica. |
 | **Un montaje remoto debajo** | Un corte de red deja procesos colgados o corrompe la base de objetos de git. | El árbol, siempre en disco local. Lo remoto se copia, no se monta. |
 | **La raíz como punto único** | Un error en la declaración llega a todas las máquinas. | Aplicarla máquina a máquina, empezando por la menos crítica. |
+| **Dos repos con el mismo nombre** | En un árbol plano no caben los dos. | Renombrar uno por lo que hace. De dónde viene lo sigue diciendo su remoto de git. |
 
 ## La tensión de fondo
 
 Igualar las máquinas cuesta algo: renuncias a que cada una esté organizada a su manera. A cambio, dejas de pensar en ellas. El nodo lógico no esconde que hay varias, porque el contenido sigue viajando por git y conviene saberlo. Lo que quita es la parte que no aportaba nada: recordar dónde está cada cosa en cada sitio.
 
-También tensa con otro patrón. [Propósito sobre personalidad](proposito-sobre-personalidad.md) prefiere rutas planas y la licencia en los metadatos; aquí la licencia va en la ruta. Es una elección: gastas un nivel más a cambio de ver el permiso antes de abrir el repo. Si solo trabajas con código tuyo, quítalo.
+Sacar la licencia de la ruta también cuesta: ya no ves el permiso antes de abrir el repo. A cambio, las rutas son cortas y no se mueven si un repo cambia de licencia. Es el precio de que mande el propósito, y lo paga la regla de leer el `LICENSE` antes de copiar.
 
 ## Ver también
 
-- [Propósito sobre personalidad](proposito-sobre-personalidad.md): qué nombres poner al usuario, a la máquina y a las carpetas del árbol.
+- [Propósito sobre personalidad](proposito-sobre-personalidad.md): la capa de encima. Pone nombre al usuario, a la máquina y a las zonas de este árbol, y decide qué va oculto.
 - [Secretario de guerra](secretario-de-guerra.md): el nodo lógico dice dónde trabaja el agente; los niveles, hasta dónde llega.
 - [Seguimiento de costes](seguimiento-de-costes.md): con varios agentes sobre los mismos repos, cada commit dice cuál lo escribió y cuánto costó.
 

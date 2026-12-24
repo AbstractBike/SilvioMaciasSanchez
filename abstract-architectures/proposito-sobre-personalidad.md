@@ -74,12 +74,12 @@ Pocas y poco profundas. Se usan nombres convencionales donde la convención ya d
 
 - **El nombre dice para qué sirve lo que hay dentro.** Si una carpeta no se puede nombrar así, sobra o va oculta.
 - **Plano mejor que hondo.** `src/<repo>`, no `src/<cliente>/<año>/<licencia>/<repo>`: cada nivel es un dato más en cada ruta.
-- **Una ruta por cosa.** Lo canónico en un sitio, lo efímero en `work/`.
+- **Una ruta por cosa.** Lo canónico en un sitio, lo efímero en `work/`. Esas zonas las define el [Nodo lógico](nodo-logico.md); este patrón les pone nombre.
 - **Lo oculta el propósito, no el valor.** Las fotos de familia valen más que cualquier repo, y van en `.media/` precisamente porque el agente no tiene nada que hacer con ellas.
 
 ## Cómo implementarlo
 
-1. **Declara el usuario y su árbol** en la configuración del sistema (en NixOS, `users.users.<propósito>` y reglas de `systemd.tmpfiles`), igual en todos los nodos con ese propósito. Nada de crearlos a mano.
+1. **Declara el usuario y su árbol** en la configuración del sistema (en NixOS, `users.users.<propósito>` y reglas de `systemd.tmpfiles`), igual en todos los nodos con ese propósito. Nada de crearlos a mano. Si son varias máquinas, cuelga el árbol de una raíz común fuera de `/home`, como hace el [Nodo lógico](nodo-logico.md).
 2. **Dale una identidad de git propia**: la del propósito o la del proyecto, nunca la tuya.
 3. **Quítale el acceso a lo personal.** Lo que necesite se le monta o se le clona en su casa.
 4. **Mide antes de creerte el empuje** (ver abajo).
@@ -109,6 +109,7 @@ El entorno de un agente es parte de su contexto, se diseñe o no. Este patrón p
 
 ## Ver también
 
+- [Nodo lógico](nodo-logico.md): la estructura de debajo. Dice qué zonas hay y qué vale cada una, con la misma ruta en todas las máquinas; este patrón va encima y pone los nombres.
 - [Llaves de miel](llaves-de-miel.md): estas avisan de que una transcripción se ha filtrado; este patrón reduce lo que cuenta cuando se filtra.
 - [Cristalización](cristalizacion.md) y [Forja](forja.md): sin rutas personales, las muestras y las semillas se pueden publicar sin limpiarlas a mano.
 - Versión técnica, con el diseño experimental y las referencias completas: [AbstractBike/cristales — propósito sobre personalidad](https://github.com/AbstractBike/cristales/blob/main/doc/proposito-sobre-personalidad.md).

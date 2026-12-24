@@ -35,7 +35,7 @@ flowchart LR
     PP["🎯 Propósito sobre personalidad<br/><i>el entorno como contexto</i>"] -. "reduce lo que sale" .- LM
     SG["🎖️ Secretario de guerra<br/><i>actúa por niveles</i>"] -. "vigilan sus llaves" .- LM
     IM -. "la capacidad sigue siendo tuya" .- SG
-    NL["🧭 Nodo lógico<br/><i>la misma ruta en todas</i>"] -. "qué nombres lleva" .- PP
+    NL["🧭 Nodo lógico<br/><i>la misma ruta en todas</i>"] -. "la estructura, y encima los nombres" .- PP
     NL -. "dónde trabaja" .- SG
 ```
 
