@@ -35,7 +35,7 @@ flowchart LR
     PP["🎯 Zweck vor Persönlichkeit<br/><i>die Umgebung als Kontext</i>"] -. "verringert, was nach außen dringt" .- LM
     SG["🎖️ Kriegssekretär<br/><i>handelt nach Stufen</i>"] -. "überwachen seine Schlüssel" .- LM
     IM -. "die Fähigkeit bleibt deine" .- SG
-    NL["🧭 Logischer Knoten<br/><i>überall derselbe Pfad</i>"] -. "welche Namen er trägt" .- PP
+    NL["🧭 Logischer Knoten<br/><i>überall derselbe Pfad</i>"] -. "die Struktur, darüber die Namen" .- PP
     NL -. "wo er arbeitet" .- SG
 ```
 

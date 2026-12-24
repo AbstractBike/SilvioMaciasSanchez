@@ -74,12 +74,12 @@ Wenige und flache. Man verwendet konventionelle Namen, wo die Konvention den Zwe
 
 - **Der Name sagt, wofür der Inhalt da ist.** Lässt sich ein Ordner nicht so benennen, ist er überflüssig oder gehört versteckt.
 - **Flach statt tief.** `src/<repo>`, nicht `src/<kunde>/<jahr>/<lizenz>/<repo>`: Jede Ebene ist ein weiteres Datum in jedem Pfad.
-- **Ein Pfad pro Sache.** Das Kanonische an einem Ort, das Flüchtige in `work/`.
+- **Ein Pfad pro Sache.** Das Kanonische an einem Ort, das Flüchtige in `work/`. Diese Zonen definiert der [Logische Knoten](nodo-logico.md); dieses Muster gibt ihnen Namen.
 - **Der Zweck versteckt, nicht der Wert.** Die Familienfotos sind mehr wert als jedes Repo, und sie liegen gerade deshalb in `.media/`, weil der Agent damit nichts zu tun hat.
 
 ## So setzt du es um
 
-1. **Deklariere den Benutzer und seinen Baum** in der Systemkonfiguration (in NixOS `users.users.<zweck>` und `systemd.tmpfiles`-Regeln), auf allen Knoten mit diesem Zweck gleich. Nie von Hand anlegen.
+1. **Deklariere den Benutzer und seinen Baum** in der Systemkonfiguration (unter NixOS `users.users.<zweck>` und Regeln für `systemd.tmpfiles`), gleich auf allen Knoten mit diesem Zweck. Leg nichts davon von Hand an. Bei mehreren Maschinen hängst du den Baum unter eine gemeinsame Wurzel außerhalb von `/home`, so wie es der [Logische Knoten](nodo-logico.md) macht.
 2. **Gib ihm eine eigene git-Identität**: die des Zwecks oder des Projekts, niemals deine.
 3. **Nimm ihm den Zugriff auf alles Persönliche.** Was er braucht, wird in sein Home gemountet oder geklont.
 4. **Miss, bevor du an die Wirkung glaubst** (siehe unten).
@@ -109,6 +109,7 @@ Die Umgebung eines Agenten ist Teil seines Kontexts, ob man sie gestaltet oder n
 
 ## Siehe auch
 
+- [Logischer Knoten](nodo-logico.md): die Struktur darunter. Er sagt, welche Zonen es gibt und was jede wert ist, mit demselben Pfad auf allen Maschinen; dieses Muster setzt darauf auf und vergibt die Namen.
 - [Honigschlüssel](llaves-de-miel.md): Diese warnen, dass ein Transkript durchgesickert ist; dieses Muster verringert, was es verrät, wenn es durchsickert.
 - [Kristallisation](cristalizacion.md) und [Schmiede](forja.md): Ohne persönliche Pfade lassen sich Stichproben und Seeds veröffentlichen, ohne sie von Hand zu bereinigen.
 - Technische Version, mit Versuchsdesign und vollständigen Referenzen: [AbstractBike/cristales — propósito sobre personalidad](https://github.com/AbstractBike/cristales/blob/main/doc/proposito-sobre-personalidad.md).
