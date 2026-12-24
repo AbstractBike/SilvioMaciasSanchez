@@ -35,7 +35,7 @@ flowchart LR
     PP["🎯 Purpose over Personality<br/><i>the environment as context</i>"] -. "reduces what gets out" .- LM
     SG["🎖️ Secretary of War<br/><i>acts by levels</i>"] -. "watch its keys" .- LM
     IM -. "the capability stays yours" .- SG
-    NL["🧭 Logical Node<br/><i>the same path everywhere</i>"] -. "what names it uses" .- PP
+    NL["🧭 Logical Node<br/><i>the same path everywhere</i>"] -. "the structure, with the names on top" .- PP
     NL -. "where it works" .- SG
 ```
 

@@ -74,12 +74,12 @@ Few and shallow. Use conventional names where the convention already states the 
 
 - **The name says what the contents are for.** If a folder can't be named that way, it's surplus or it goes hidden.
 - **Flat beats deep.** `src/<repo>`, not `src/<client>/<year>/<license>/<repo>`: each level is one more piece of data in every path.
-- **One path per thing.** Canonical things in one place, ephemeral things in `work/`.
+- **One path per thing.** The canonical in one place, the ephemeral in `work/`. The [Logical Node](nodo-logico.md) defines those zones; this pattern names them.
 - **Purpose hides things, not value.** Family photos are worth more than any repo, and they go in `.media/` precisely because the agent has nothing to do with them.
 
 ## How to implement it
 
-1. **Declare the user and its tree** in the system configuration (in NixOS, `users.users.<purpose>` and `systemd.tmpfiles` rules), identical on every node with that purpose. Never create them by hand.
+1. **Declare the user and its tree** in the system configuration (in NixOS, `users.users.<purpose>` and `systemd.tmpfiles` rules), the same on every node with that purpose. No creating them by hand. If there are several machines, hang the tree from a common root outside `/home`, as the [Logical Node](nodo-logico.md) does.
 2. **Give it its own git identity**: the purpose's or the project's, never yours.
 3. **Remove its access to anything personal.** Whatever it needs is mounted or cloned into its home.
 4. **Measure before you believe the nudge** (see below).
@@ -109,6 +109,7 @@ An agent's environment is part of its context, whether you design it or not. Thi
 
 ## See also
 
+- [Logical Node](nodo-logico.md): the structure underneath. It says which zones exist and what each one is worth, with the same path on every machine; this pattern goes on top and provides the names.
 - [Honey Keys](llaves-de-miel.md): these warn you that a transcript has leaked; this pattern reduces what it reveals when it does.
 - [Crystallization](cristalizacion.md) and [Forge](forja.md): without personal paths, samples and seeds can be published without cleaning them by hand.
 - Technical version, with the experimental design and full references: [AbstractBike/cristales — propósito sobre personalidad](https://github.com/AbstractBike/cristales/blob/main/doc/proposito-sobre-personalidad.md).
